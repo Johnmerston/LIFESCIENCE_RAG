@@ -291,25 +291,37 @@
         }
       }
 
-      async function loadConfig() {
-        const stamp = Date.now();
-        const candidates = [
-          `${RAW_CONFIG}?t=${stamp}`,
-          `./tunnel.json?t=${stamp}`,
-        ];
-        for (const url of candidates) {
-          try {
-            const response = await fetchWithTimeout(url, { cache: "no-store" }, 7000);
-            if (!response.ok) continue;
-            const data = await response.json();
-            if (data && typeof data.url === "string" && /^https:\/\//i.test(data.url.trim())) {
-              return { url: data.url.trim(), updated_at: data.updated_at || "" };
-            }
-          } catch (_) {
-            // Try the next config location.
+      async function fetchConfig(url) {
+        try {
+          const response = await fetchWithTimeout(url, { cache: "no-store" }, 7000);
+          if (!response.ok) return null;
+          const data = await response.json();
+          if (data && typeof data.url === "string" && /^https:\/\//i.test(data.url.trim())) {
+            return {
+              url: data.url.trim(),
+              updated_at: data.updated_at || "",
+              stamp: Date.parse(data.updated_at || "") || 0,
+            };
           }
+        } catch (_) {
+          // Try the next config location.
         }
         return null;
+      }
+
+      async function loadConfig() {
+        const stamp = Date.now();
+        // Both endpoints are GitHub caches with separate update times. Fetch
+        // both and use the newest config so a stale CDN edge cannot mask a
+        // fresh tunnel URL published moments ago.
+        const candidates = await Promise.all([
+          fetchConfig(`${RAW_CONFIG}?t=${stamp}`),
+          fetchConfig(`./tunnel.json?t=${stamp}`),
+        ]);
+        const valid = candidates.filter(Boolean);
+        if (!valid.length) return null;
+        valid.sort((a, b) => b.stamp - a.stamp);
+        return valid[0];
       }
 
       async function check() {
