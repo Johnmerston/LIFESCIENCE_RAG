@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="LIFE SCIENCES — a citation-first study companion grounded in eight life-sciences textbooks.">
+  <meta name="description" content="LIFE SCIENCES — a citation-first study companion grounded in ten life-sciences textbooks.">
   <title>LIFE SCIENCES · Library access</title>
   <style>
     :root {
@@ -172,7 +172,7 @@
     </header>
 
     <main class="card" aria-live="polite">
-      <p class="eyebrow">Eight-textbook library · citation-first</p>
+      <p class="eyebrow">Ten-textbook library · citation-first</p>
       <h2 id="title">Opening your library…</h2>
       <p class="lede" id="lede">Checking whether the study companion is online.</p>
 
@@ -261,7 +261,7 @@
       function showOnline(baseUrl) {
         const target = baseUrl.replace(/\/+$/, "") + "/";
         el("title").textContent = "The library is online.";
-        el("lede").textContent = "Taking you to the eight-textbook study companion.";
+        el("lede").textContent = "Taking you to the ten-textbook study companion.";
         el("directLink").href = target;
         showRow("online");
         clearTimeout(redirectTimer);
