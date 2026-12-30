@@ -188,7 +188,7 @@
         <span class="dot online" aria-hidden="true"></span>
         <div>
           <h3>The library is online</h3>
-          <p>Taking you to LIFE SCIENCES now. If nothing happens, <a id="directLink" href="#">open the library directly</a>.</p>
+          <p id="onlineText">Taking you to LIFE SCIENCES now. If nothing happens, <a id="directLink" href="#">open the library directly</a>.</p>
         </div>
       </div>
 
@@ -266,6 +266,23 @@
         showRow("online");
         clearTimeout(redirectTimer);
         redirectTimer = setTimeout(() => window.location.replace(target), 500);
+      }
+
+      function showReachable(baseUrl) {
+        const target = baseUrl.replace(/\/+$/, "") + "/";
+        el("title").textContent = "The library is ready.";
+        el("lede").textContent = "Tap the link to open the eleven-textbook study companion.";
+        el("onlineText").innerHTML = `<a id="directLink" href="${target}">Open the library</a>. If a warning page appears, tap “Visit Site”.`;
+        showRow("online");
+      }
+
+      async function probeReachable(baseUrl) {
+        try {
+          await fetchWithTimeout(`${baseUrl}/api/health?t=${Date.now()}`, { cache: "no-store", mode: "no-cors" }, PROBE_TIMEOUT_MS);
+          return true;
+        } catch (_) {
+          return false;
+        }
       }
 
       function showOffline(reason) {
@@ -346,6 +363,10 @@
               PROBE_TIMEOUT_MS
             );
           } catch (_) {
+            if (await probeReachable(base)) {
+              showReachable(base);
+              return;
+            }
             showOffline("LIFE SCIENCES runs on the instructor’s laptop, which appears to be switched off or unavailable. You can contact the instructor or try again shortly.");
             return;
           }
